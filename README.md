@@ -1,62 +1,45 @@
-# Previsão de Ocorrências Extremas com LSTM + Attention
+# Extreme Event Forecasting with LSTM + Attention
 
-Este projeto usa Deep Learning para prever ocorrências críticas relacionadas a clima extremo em São Paulo, com base em dados meteorológicos e históricos de incidentes.
+**1st place, FIAP Global Solution.**
 
-##  Problema
+Deep learning pipeline that forecasts critical weather-related incidents in São Paulo — landslides, flooding, fallen trees — from meteorological time series and historical incident records, so response teams can anticipate high-risk days.
 
-Eventos climáticos extremos têm gerado ocorrências graves em áreas urbanas — deslizamentos, alagamentos e quedas de árvores. Antecipar esses eventos permite uma resposta mais rápida e eficiente por parte das autoridades.
+## Data
 
-##  Solução
+- Real incident records by type and neighborhood, 2022–2024
+- Weather data from INMET (rain, temperature, humidity, and more)
+- Temporal merge on date/hour, normalization and time-based train/val/test split
 
-Utilizei uma arquitetura de LSTM com mecanismo de atenção para prever a quantidade de ocorrências futuras, considerando séries temporais meteorológicas (chuva, temperatura, umidade, etc) e registros históricos.
+## Pipeline
 
-## 📊 Dados
+- `eda.py` — exploratory analysis with visualizations in `plots/eda/`
+- `preprocess.py` — cleaning, normalization, sequence building
+- `train_lstm.py` — LSTM with attention mechanism, trained in PyTorch
+- `models/` — trained model (`lstm_attention.pt`) and scaler
+- `plots/lstm/` — loss curves, attention weights, predictions vs. real values on the test set
+- `runs/` — TensorBoard logs
 
-- 📍 **Ocorrências reais** por tipo e bairro (2022 a 2024)
-- 🌦️ **Dados climáticos** (INMET)
-- 🔗 **Merge temporal** por data/hora
+## Results, honestly
 
-##  Pipeline
+Validation MSE stabilizes around 2.9 (original scale). On the test set, predictions track the average level of incidents but under-react to extreme spikes — the model learns the baseline rhythm of the city better than the rare events that matter most. That gap is the interesting part: extreme events are, by definition, the tail of the distribution, and plain MSE training pulls predictions toward the mean.
 
-- EDA completa com visualizações (`plots/eda/`)
-- Pré-processamento com normalização e divisão temporal
-- Modelo LSTM com atenção treinado e salvo (`models/lstm_attention.pt`)
-- Visualizações de métricas e curvas de loss (`plots/lstm/`)
-- Treinamento monitorado com TensorBoard (`runs/`)
-- Scripts organizados em `eda.py`, `preprocess.py` e `train_lstm.py`
+Next steps I would take today: quantile or weighted loss for the tail, gradient boosting baseline for comparison, and evaluation focused on high-incident days (precision/recall above a risk threshold) instead of global MSE alone.
 
-##  Resultados
+![Predictions vs. real values](plots/lstm/predictions_vs_real_test.png)
 
-- Modelo com boa capacidade de generalização temporal
-- Detecção de padrões climáticos críticos correlacionados com incidentes
-- Estrutura pronta para deployment em sistemas de monitoramento urbano
+## Stack
 
-## 🧪 Tecnologias
+Python · PyTorch · scikit-learn · pandas/NumPy · Matplotlib/Seaborn · TensorBoard
 
-- Python
-- PyTorch
-- Scikit-learn
-- Pandas / NumPy
-- Matplotlib / Seaborn
-- TensorBoard
+## Running
 
-## 📁 Estrutura
-
+```bash
+pip install -r requirements.txt
+python eda.py
+python preprocess.py
+python train_lstm.py
 ```
 
-.
-├── data/              # CSVs e datasets em .npy
-├── models/            # Modelo treinado (.pt) e scaler
-├── plots/             # Visualizações da EDA e LSTM
-├── runs/              # Logs do TensorBoard
-├── eda.py             # Análise exploratória
-├── preprocess.py      # Pré-processamento
-├── train_lstm.py      # Treinamento do modelo
-└── requirements-pipeline.txt
+## Author
 
-```
-
-## 👨‍💻 Autor
-[@vinicius](https://www.linkedin.com/in/viniruggeri)  
-Desenvolvedor Backend & Engenheiro de IA  
-FIAP | 2025
+Vinícius Ruggeri — AI Systems Engineer · FIAP, 2025
